@@ -1,0 +1,13 @@
+{
+  "name": "huifang-ai",
+  "version": "2.9.0",
+  "description": "销售通话转回访卡，附中文模拟通话评测集与离线复现工具",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node src/server.mjs",
+    "test": "node test/evaluation.mjs && node --test test/server.test.mjs"
+  }
+}
