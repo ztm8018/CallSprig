@@ -71,6 +71,7 @@ function renderCard(){
  if(value&&value!=='未知'){el(rows,'b',title);el(rows,'p',value.split('；').join('\n'))}
  }
  showWarnings()
+ showHistory($('prior'),$('who').value.trim())
 }
 function displayModel(obj,label){
  const rich=obj&&Object.keys(fieldNames).every(k=>typeof obj[k]==='string'&&obj[k].trim()&&obj[k].length<=4000)
@@ -87,9 +88,13 @@ function displayModel(obj,label){
  $('overview').value=clean('overview')||obj.intent
  for(const k of ['intent','issue','action'])$(k).value=obj[k]
  $('money').value=partsOf(clean('money')).join('\n')
- $('todo').value=partsOf(clean('tasks')).join('\n')
+ const cleaned=partsOf(actionableTasks(clean('tasks')))
+ $('todo').value=cleaned.join('\n')
+ const deferred=partsOf(clean('tasks')).filter(t=>!cleaned.includes(t)&&!/[:：]\s*(?:未知|未提及|暂无)[。.]?$/.test(t))
+ if(deferred.length)$('action').value+='；暂缓或待核实（不列入待办） · '+deferred.join('；')
  branches=parseBranches(obj.branches)
  stages=readStages(obj)
+ $('planWords').replaceChildren()
  draft=[];draftBranches();refreshTasks()
  for(const k of ['manual','adjust','analysis','original','plan','timeEditor'])$(k).open=false
  $('dates').dirty=false;$('card').hidden=false
@@ -106,6 +111,7 @@ function addWarning(msg,quote){
  if(quote)el(box,'blockquote',quote)
 }
 function showWarnings(){
+ reviewFacts()
  const q=$('quotes').textContent,lines=q.split(/[。！？\n]/).filter(Boolean)
  $('warnings').replaceChildren()
  const stop=lines.filter(t=>/停止主动联系|不要再联系|不要联系我了|等我主动|不再联系|别再联系|勿扰/.test(t))
@@ -117,6 +123,16 @@ function showWarnings(){
  else if(ban.length&&!$('paused').checked&&/打电话|致电|回电|电话联系/.test($('action').value.replace(/(?:不|别|禁止|不要|不得|无需)(?:再)?(?:打电话|回电|致电|电话联系)/g,'')))addWarning('跟进安排中提到电话，请核对客户允许的渠道。',ban.join('\n'))
  if(model?.paused&&!$('paused').checked)addWarning('模型标记了暂停，请核对是否仅在本次未接或未回复后才停联。保存前请确认当前授权。',acceptedEvidence)
  if(model?.paused&&$('paused').checked&&model.plan?.length)addWarning('暂停状态与回访计划同时出现，请对照原话确认生效条件。',acceptedEvidence)
+ if(!$('paused').checked){
+  const spoken=lines.flatMap(line=>line.split(/[，,；]/)).map(clockOf).filter(Boolean)
+  for(const [i,stage] of stages.entries()){
+   const time=clockOf(stage.time||'')
+   const channel=stage.channel||''
+   if(time&&!spoken.includes(time))addWarning('第'+(i+1)+'次提醒的 '+time+' 未在客户原话中找到，请核对是否获得授权。',acceptedEvidence)
+   const supported=/企业微信|企微/.test(channel)?/企业微信|企微/.test(q):/微信/.test(channel)?/(?<!企业)微信/.test(q):/电话/.test(channel)?/电话|拨打|打给|回电/.test(q):/邮箱|邮件/.test(channel)?/邮箱|邮件/.test(q):true
+   if(!supported)addWarning('第'+(i+1)+'次联系渠道「'+channel+'」未在客户原话中找到，请确认。',acceptedEvidence)
+  }
+ }
  const amounts=$('money').value
  for(const line of partsOf([amounts,model?.calculations].join('；'))){
  const match=line.replace(/[,，\s元¥￥]/g,'').match(/(\d+(?:\.\d+)?(?:[+\-×*]\d+(?:\.\d+)?)+)[=＝](\d+(?:\.\d+)?)/)
@@ -189,7 +205,7 @@ async function refreshStatus(){
 
  savedKey=data.saved===true
  keyLabel(data.unavailable?'未读取到配置。':undefined)
- }catch{keyLabel('暂时暂时无法读取本地配置，请刷新重试。')}
+ }catch{keyLabel('暂时无法读取本地配置，请刷新重试。')}
 }
 const statusReady=refreshStatus()
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshStatus()})
@@ -206,13 +222,15 @@ function reset(){$('dates').dirty=false;
  updateProvider()
 }
 function autoRun(){if($('raw').value.trim()&&$('role').value)prepare()}
-$('demo').onclick=async()=>{
+$('demo').onclick=()=>loadDemo(false)
+$('auditDemo').onclick=()=>loadDemo(true)
+async function loadDemo(audit){
  if($('raw').value.trim()&&!confirm('使用虚构通话替换当前输入及未保存的卡片？'))return
- const r=await fetch('/demo.json')
+ const r=await fetch(audit?'/audit-demo.json':'/demo.json')
  if(!r.ok){$('note').textContent='演示文件加载失败。';return}
  const {text,out}=await r.json()
  $('raw').value=text;roles();$('role').value='s客户'
- if(prepare()){displayModel(out,'离线演示');$('note').textContent='使用预先保存的模拟分析结果，无模型费用。'}
+ if(prepare()){displayModel(out,audit?'错价示例':'离线演示');$('note').textContent='使用预先保存的模拟分析结果，无模型费用。'}
 }
 $('run').onclick=async()=>{
  if(!readyForm())return
@@ -485,6 +503,11 @@ $('review').onsubmit=e=>{
  const x={evidence:acceptedEvidence,source:origin,quote:$('quotes').textContent,done:$('paused').checked,reviewed:true}
  for(const k of ['who','overview','intent','issue','action','when','money'])x[k]=$(k).value.trim()
  if(!x.who||!x.intent||!x.issue||!x.action||!x.overview){$('adjust').open=true;$('err').textContent='请补全回访卡内容。';return}
+ const issues=reviewFacts()
+ const used=yuanValues([x.money,x.overview,x.action,x.issue,x.intent,$('todo').value].join('；'))
+ x.spokenCents=[...yuanValues($('raw').value,true)].filter(n=>used.has(n))
+ if(issues.length&&!confirm(issues.map(v=>v.message).join('\n')+'\n已对照原话，仍要保存吗？'))return
+ x.auditNotes=issues.map(v=>v.message)
  x.todos=draft;x.branches=branches;x.base=$('callDay').value
  if(!x.done){
  const times=selectedTimes(),err=scheduleError(times,x.quote,x.base,true)
@@ -530,6 +553,11 @@ function editCard(x,update){
  const data=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value.trim()]))
  if(!data.who||!data.action||!data.intent){msg.textContent='请填写客户、意向和跟进安排';return}
  const patch={overview:data.overview||'',who:data.who,intent:data.intent,issue:data.issue,action:data.action,money:data.money,todos:partsOf(data.todo).map(title=>({title,checked:!!x.todos?.find(t=>t.title===title)?.checked}))}
+ const issues=auditCard([x.quote,...(x.spokenCents||[]).map(n=>(n/100)+'元')].join('；'),{...data,tasks:data.todo,branches:x.branches})
+ if(['money','todo','intent','issue','action','overview'].some(k=>data[k]!== (k==='todo'?(x.todos||[]).map(t=>t.title).join('\n'):x[k]||''))){
+   if(issues.length&&!confirm('请对照历史卡原话核对以下疑点。\n'+issues.map(v=>v.message).join('\n')+'\n确认保存修改吗？'))return
+   patch.auditNotes=issues.map(v=>v.message)
+ }
  if(!x.done){
  const times=[data.t0,...rest]
  const err=scheduleError(times,x.quote,data.day,x.reviewed)
@@ -560,6 +588,8 @@ function render(){
  if(!x.done){const warn=conflict(x.when,x.quote||'',x.base||'',x.reviewed);if(warn)el(a,'p',warn+'，请编辑改期。').className='wait'}
  if(x.waiting&&!x.done)el(a,'p','请先查看客户消息，确认未回复后再按约定跟进。').className='wait'
  amounts(a,x.money)
+ if(x.auditNotes?.length)el(a,'p','保存时人工确认过的疑点 · '+x.auditNotes.join(' ')).className='wait'
+ showHistory(a,x.who,x)
  const actions=partsOf(x.action.split('；禁止事项')[0])
  const key=actions.filter(t=>/未回复|没(?:有)?回复|回电|联系|电话|点|:\d\d/.test(t))
  const step=x.route?.find(t=>t.at===x.when)?.label
@@ -612,3 +642,73 @@ $('factory').onclick=()=>{
 
 render();setInterval(()=>{if(items.filter(due).length!==last)render()},1000)
 
+
+// History stays in this browser. A shared alias never changes the current call.
+function showHistory(root,alias,current) {
+ if(!current)root.replaceChildren()
+ if(!alias||/^客户(?:\s*\d+)?$|^未知$/.test(alias))return
+ const previous=items.filter(x=>x!==current&&x.who===alias).reverse()
+ if(!previous.length)return
+ const box=el(root,'details','');box.className='prior'
+ el(box,'summary','同名回访 · '+previous.length+' 条')
+ el(box,'small','仅按客户代称匹配，请核对是否为同一客户。')
+ for(const item of previous){
+  el(box,'b',(item.base||'日期未知')+' · '+(item.done?'已归档':'待跟进'))
+  el(box,'p',item.overview||item.intent)
+  if(item.money)el(box,'p',item.money)
+ }
+}
+
+function reviewFacts(){
+ const box=$('audit')
+ box.replaceChildren()
+ if(!model){box.hidden=true;return []}
+ const card=Object.fromEntries(['overview','money','intent','issue','action'].map(k=>[k,$(k).value]))
+ Object.assign(card,{calculations:model.calculations,tasks:$('todo').value,branches,plan:$('paused').checked?[]:stages})
+ const text=$('raw').value
+ const issues=auditCard(text,card)
+ const evidence=text.split(/\n/).filter(t=>yuanValues(t,true).size)
+ box.hidden=!issues.length&&!card.money.trim()
+ if(box.hidden)return issues
+ box.className=issues.length?'attention':'checked'
+ el(box,'b',issues.length?'有 '+issues.length+' 项金额需要核对':'金额核对 · 未发现数字冲突')
+ el(box,'small','仅比对数字和部分预算标签，仍需确认归属、单位和审批状态。')
+ const targets={tasks:'todo',branches:'branchEditor',plan:'action'}
+ for(const issue of issues){
+  const row=el(box,'div','')
+  el(row,'span',issue.message)
+  el(row,'button',issue.key==='plan'?'编辑计划文字':'定位并修改',()=>{
+   if(issue.key==='plan'){
+    const plan=$('planWords')
+    plan.replaceChildren()
+    stages.forEach((stage,i)=>{
+     for(const [k,label] of [['action','动作'],['trigger','触发条件'],['channel','渠道']]){
+      const input=el(el(plan,'label','第'+(i+1)+'次提醒 · '+label),'input','')
+      input.value=stage[k]||''
+      input.oninput=()=>{stage[k]=input.value;paintTimes()}
+     }
+    })
+    $('adjust').open=true
+    plan.querySelector('input')?.focus()
+    return
+   }
+   $('adjust').open=true
+   const field=$(targets[issue.key]||issue.key)
+   field.scrollIntoView({block:'center'})
+   if(issue.key==='branches')field.querySelector('input,textarea')?.focus()
+   else field.focus()
+   const value=field.value||''
+   if(issue.amount&&field.setSelectionRange){
+    const digits=issue.amount.replace(/,| 元/g,'')
+    const start=value.indexOf(digits)
+    if(start>=0)field.setSelectionRange(start,start+digits.length)
+   }
+  }).type='button'
+ }
+ if(evidence.length){
+  const detail=el(box,'details','');detail.open=issues.length>0
+  el(detail,'summary','核对通话原文 · '+evidence.length+' 段')
+  for(const line of evidence)el(detail,'blockquote',line)
+ }
+ return issues
+}

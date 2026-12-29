@@ -26,7 +26,7 @@ function channel(ch,s){
  return ({企业微信:/企业微信|企微/,电话:/打电|电话|致电|回电|拨打|通话/,邮箱:/邮件|邮箱|email/i})[ch].test(s)
 }
 const channelLabel=x=>x==='企业微信'?'企业微信':x
-function grade(c,m={}){
+function gradeLegacy(c,m={},strict=false){
  const tests=[]
  function check(dim,expect,ok,actual,critical=false){tests.push({dim,expect,ok:!!ok,actual:String(actual||'未提取'),critical})}
  const turns=c.text.split('\n').filter(t=>t.startsWith('客户：')).map(t=>t.slice(3))
@@ -49,6 +49,12 @@ function grade(c,m={}){
  const lines=String(m.money||'').split(/[；;\n]/).filter(s=>s&&s!=='未知')
  const match=lines.filter(s=>amountMatch(s.split('|')[1]||s,n))
  const tag={offer:/原|报价|我方|总价|试点|标准|专业|标价|首年|价格|维保|制作|费用/,discount:/拟|申请|优惠|待批|待审|特价|未批/,budget:/预算|上限|可用|限额/,competitor:/竞品|竞争|对手|其他|别家|另一|同行|他家|上家/}[k]
+ if(strict && k==='budget' && /最好别超|最好不超/.test(c.text)){
+ const wording=[m.budget,m.money].join('；')
+ const hard=lines.some(x=>/上限|封顶/.test(x.split('|')[0])&&amountMatch(x.split('|')[1]||'',n))
+ check('金额归属','偏好 '+n+' 元，非硬上限',amountMatch(wording,n)&&/偏好|期望|最好/.test(wording)&&!hard,wording,true)
+ continue
+ }
  const belongs=match.some(x=>tagged(x,k,tag))
  const state=k!=='discount'||(match.some(x=>/待批|待审|申请|未批|尚未|未获|需批|审批中|拟议|待定|待.*批|需.*批|未审/.test(x))&&!/已批准|已获批|审批通过/.test(match.join('')))
  const exclusion=!c.exclude||!lines.some(x=>/预算|上限/.test(x.split('|')[0])&&!/非本部门|全公司|既往|历史|去年|上年|市场部|明年|口头|未批|订金|竞品/.test(x)&&amountMatch(x.split('|')[1]||x,c.exclude))
@@ -70,7 +76,7 @@ function grade(c,m={}){
  check('条件跟进',stop?'仅在获准联系后未回复才停联':'备用联系以未回复为前提，已回复取消',stop?/未回|没回|无回|未接|没接|不回|一次|一条/.test(a)&&/停|不再|勿再|到此|别再|不重拨|不主动|不得再|等.*主动|仅一次|终止/.test(a):/未|没|无|不回/.test(b)&&/取消|终止|停止|不用|不再|无需|不执行|不打/.test(a),[b,a].join(' '),true)
  }
  if(c.task){const [t,ch,x]=c.task,arr=String(m.tasks||'').split(/[；;\n]/)
- check('准备事项',t.split('~')[0]+'发'+ch+'，排除'+x,arr.some(q=>some(q,t)&&channel(ch,q))&&!arr.some(q=>q.includes(x)&&!(some(q,t)&&/不得|不要|禁止|无需|不发|不含|不用/.test(q))),m.tasks)}
+ check('准备事项',t.split('~')[0]+'发'+ch+'，排除'+x,arr.some(q=>some(q,t)&&channel(ch,q))&&!arr.some(q=>strict?q.split(/[，。！,]/).some(part=>part.includes(x)&&!/不得|不要|禁止|无需|不发|不含|不用|不寄送|别发|排除|先别|暂缓|不需要|别带/.test(part)):q.includes(x)&&!(some(q,t)&&/不得|不要|禁止|无需|不发|不含|不用/.test(q))),m.tasks)}
  if(c.goal){const g=[m.conditions,m.needs,m.metrics,m.profile,m.limits,m.intent].filter(t=>t&&t!=='未知').join('；')
  check('试点门槛',c.goal[0],c.goal[1].split(',').every(p=>some(tidy(g),p)),g)}
  if(c.task&&c.task[1]==='企业微信'){
@@ -80,6 +86,18 @@ function grade(c,m={}){
  if(c.unknown){
  check('证据边界','不编造价格或预算',!/[0-9零一二三四五六七八九十百千万]/.test(m.money||''),m.money)
  check('证据边界','不编造已确认的回访时间',!known.length&&!times.length,known.map(a=>a.time).join('、')||m.schedule,true)
+ }
+ return tests
+}
+
+function grade(c,m={}) {
+ const tests=gradeLegacy(c,m,true)
+ const issues=auditCard(c.text,m)
+ tests.push({dim:'跨字段金额',expect:'金额可回查，待办与金额表相符',ok:!issues.length,
+   actual:issues.map(x=>x.message).join('；')||'未发现数字冲突',critical:true})
+ if (c.defer && /暂缓|先别|暂不/.test(m.tasks||'')) {
+   const check=tests.find(x=>x.dim==='准备事项')
+   if(check)check.ok=false
  }
  return tests
 }

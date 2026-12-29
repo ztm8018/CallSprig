@@ -2,7 +2,7 @@ import {pages,read} from '../src/pages.mjs'
 import assert from 'node:assert/strict'
 const page=pages.get('/evaluation')[1]
 let s=page.split('<script>')[1].split('</script>')[0]
-const {bank,grade,runLocal,groups,reminderTime,pauseDecision,conflict}=new Function(s.slice(0,s.indexOf('const $=s=>'))+';return {bank,grade,runLocal,groups,reminderTime,pauseDecision,conflict}')()
+const {bank,grade,runLocal,groups,reminderTime,pauseDecision,conflict}=new Function(s.slice(0,s.indexOf('const $=s=>'))+';return {bank,grade:gradeLegacy,runLocal,groups,reminderTime,pauseDecision,conflict}')()
 assert.equal(bank.length,100)
 assert.equal(new Set(bank.map(c=>c.text)).size,100)
 assert.equal(groups.length,10)

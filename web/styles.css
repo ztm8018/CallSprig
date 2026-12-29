@@ -266,3 +266,15 @@ input,textarea,select{font-size:16px}
 
 
 #toolbar{flex-wrap:wrap}#demo{color:#5044c4}
+
+#auditDemo{color:#5141b1;background:#f2efff;border-radius:10px;padding:9px 12px}
+#audit,.prior{margin:16px 0;padding:16px 18px;border-radius:14px;line-height:1.65;overflow-wrap:anywhere}
+#audit.attention{background:#fff7ec;border:1px solid #f4cf97;color:#803c10}
+#audit.checked{background:#edf8f4;border:1px solid #cde9dc;color:#14664b}
+#audit small,.prior small,.prior b{display:block;margin:5px 0 10px;color:inherit}
+#audit div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 0}
+#audit button{font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+#audit details{margin:8px 0 0;background:transparent;color:inherit;border:0;padding:0}
+#audit blockquote{margin:8px 0;padding:4px 12px;border-left:3px solid currentColor;background:transparent;color:inherit;white-space:pre-wrap}
+.prior{background:#f5f6fb}.prior p{white-space:pre-line}
+#toolbar{height:auto;gap:8px}

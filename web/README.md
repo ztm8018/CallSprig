@@ -1,1 +1,1 @@
-app.js 负责回访卡交互、时间计算和本机记录。demo.json 是模拟题 053 的离线演示。请从项目根目录运行 npm start。
+在根目录运行 `npm start`。`app.js` 负责回访卡、提醒和本机记录。`demo.json` 演示条件联系，`audit-demo.json` 故意写入错误金额，用于演示人工核对。
