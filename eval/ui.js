@@ -42,7 +42,7 @@ function paint(){
  $('progress').style.width=(local?100:n*100/cases.length)+'%'
  $('controls').hidden=$('dims').hidden=local;$('localinfo').hidden=!local
  $('heading').textContent=local?'页面校验':'准确性评测'
- $('caption').textContent=local?'回访簿 V3.0　/　31 项离线检查':'DeepSeek Flash　/　'+cases.length+' 条模拟通话'
+ $('caption').textContent=local?'回访簿 V3.0.1　/　31 项离线检查':'DeepSeek Flash　/　'+cases.length+' 条模拟通话'
  $('listtitle').textContent=local?'检查明细':'通话明细'
  $('model').className=local?'':'on';$('local').className=local?'on':''
  $('start').textContent=running?(stop?'正在收尾…':'暂停运行'):n||a.failed?'再跑最多 5 条':'试跑 5 条'
@@ -157,7 +157,7 @@ function download(asCSV){
  const rows=local?localResults:cases.map(c=>({id:c.id,group:c.group,text:c.text,status:status(c),tests:testset(c).map(t=>data[c.id]?.out?t:{dimension:t.dim,expected:t.expect}),result:data[c.id]||null}))
  const table=local?[['类别','输入','预期','实际','结论'],...rows]:[['编号','分类','通话','状态','指标','预期','实际','自动判定','当前判定','错误'],...rows.flatMap(c=>c.tests.map(t=>[c.id,c.group,c.text,c.status,t.dim||t.dimension,t.expect||t.expected,t.actual,t.ok==null?'':t.ok?'对':'需复核',t.final==null?'':t.final?'对':'需复核',c.result?.error]))]
  const esc=x=>{let v=String(x??'');return '"'+(/^\s*[=@+\-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"'}
- const body=asCSV?'\uFEFF'+table.map(r=>r.map(esc).join(',')).join('\r\n'):JSON.stringify({time:new Date().toISOString(),version:'V3.0',suite:$('suite').value,mode:local?'页面校验':replay?'离线回放':'实时评测',model:local?'页面校验':'deepseek-flash',summary:local?null:modelSummary(),rows},null,2)
+ const body=asCSV?'\uFEFF'+table.map(r=>r.map(esc).join(',')).join('\r\n'):JSON.stringify({time:new Date().toISOString(),version:'V3.0.1',suite:$('suite').value,mode:local?'页面校验':replay?'离线回放':'实时评测',model:local?'页面校验':'deepseek-flash',summary:local?null:modelSummary(),rows},null,2)
  const a=elem(document.body,'a','');a.href=URL.createObjectURL(new Blob([body],{type:asCSV?'text/csv;charset=utf-8':'application/json'}));a.download='回访簿_'+(local?'页面校验':'准确性评测')+'_'+Date.now()+(asCSV?'.csv':'.json');a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
 }
 $('csv').onclick=()=>download(true);$('json').onclick=()=>download(false)

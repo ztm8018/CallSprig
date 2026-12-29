@@ -2,7 +2,11 @@
 
 把中文销售通话整理成一张可以核对原话、修改报价、安排下一次联系的回访卡。**V3.0** 增加了保存前的金额检查和可复现的错价测试。
 
-[下载免安装体验版](https://github.com/ztm8018/huifang-ai/releases/download/v3.0.0/Huifang-AI-v3.0.0.html) · [下载完整源码](https://github.com/ztm8018/huifang-ai/archive/refs/tags/v3.0.0.zip) · [版本说明](docs/release-v3.0.0.md) · [评测方法](docs/reliability.md)
+[下载免安装体验版](https://github.com/ztm8018/huifang-ai/releases/download/v3.0.1/Huifang-AI-v3.0.1.html) · [下载完整源码](https://github.com/ztm8018/huifang-ai/archive/refs/tags/v3.0.1.zip) · [版本说明](docs/release-v3.0.1.md) · [评测方法](docs/reliability.md)
+
+**作者 [ztm8018](https://github.com/ztm8018) · V3.0.1 · [非商业使用许可](LICENSE)**
+
+可用于个人非商业学习、研究、试用和对作者作品的招聘评估。商用、对外提供服务或再发布需事先取得书面授权。[申请授权](https://github.com/ztm8018/huifang-ai/issues/new)
 
 ## 解决什么问题
 
@@ -31,7 +35,7 @@
 3. 执行 `npm start`，保持终端运行，再访问 [本机回访簿](http://127.0.0.1:4173/)。结束时按 `Ctrl+C`。
 
 ```sh
-git clone --branch v3.0.0 https://github.com/ztm8018/huifang-ai.git
+git clone --branch v3.0.1 https://github.com/ztm8018/huifang-ai.git
 cd huifang-ai
 npm start
 ```
@@ -88,7 +92,7 @@ npm test
 npm run demo
 ```
 
-第一条命令离线检查页面逻辑、评分器、模拟案例和本地接口。第二条生成 `dist/Huifang-AI-v3.0.0.html`。两条命令均不调用模型。
+第一条命令离线检查页面逻辑、评分器、模拟案例和本地接口。第二条生成 `dist/Huifang-AI-v3.0.1.html`。两条命令均不调用模型。
 
 | 检查 | 旧规则 | V3.0 规则 |
 | --- | ---: | ---: |
@@ -110,3 +114,13 @@ npm run demo
 ## 代码导航
 
 [回访卡界面](web/) · [金额核对](src/verify.js) · [提示词](src/prompt.txt) · [模型调用](src/analyze.mjs) · [评测题库](eval/) · [历史模拟输出](fixtures/) · [自动化测试](test/)
+
+## 版权与授权
+
+Copyright © 2026 ztm8018. All rights reserved.
+
+- **个人学习和试用**　可以下载、运行，并仅为非商业学习、研究和体验在本地修改。请保留作者署名、项目来源和许可。
+- **招聘评估**　面试官可以在内部运行和展示项目，评估作者的作品。欢迎分享[原仓库链接](https://github.com/ztm8018/huifang-ai)，请勿将项目冒充为自己的原创成果。
+- **商业或其他用途**　将代码、提示词或题库用于实际业务、集成到产品中、提供托管服务或重新分发前，请[联系作者申请书面授权](https://github.com/ztm8018/huifang-ai/issues/new)。Issues 公开可见，请仅说明用途、版本和范围，不要提交密钥、客户资料或私人联系方式。
+
+本项目采用自定义有限许可。适用法律和 GitHub 服务条款允许的使用不受影响。完整条款见 [LICENSE](LICENSE)，也可在产品页底部离线查看。

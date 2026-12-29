@@ -1,8 +1,8 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>回访簿 V3.0 · 通话分析</title>
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>回访簿 V{{VERSION}} · 通话分析</title>
 <link rel="stylesheet" href="/styles.css"><body>
 <button id=shade aria-label="关闭菜单" hidden></button>
 <aside id=side>
-<div class=brand><span class=logo><svg viewBox="0 0 32 32"><path stroke="white" stroke-width="3.4" fill="none" stroke-linecap="round" d="M5 14v5M10.5 9v14M16 5v22M21.5 11v10M27 14v4"/></svg></span>回访簿 <small>3.0</small></div>
+<div class=brand><span class=logo><svg viewBox="0 0 32 32"><path stroke="white" stroke-width="3.4" fill="none" stroke-linecap="round" d="M5 14v5M10.5 9v14M16 5v22M21.5 11v10M27 14v4"/></svg></span>回访簿 <small>{{VERSION}}</small></div>
 <div class=group>工作台</div>
 <nav>
 <button data-view=work aria-current=page><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg></i>通话分析</button>
@@ -79,6 +79,7 @@
 <p id=keyState role=status>正在检查本地配置…</p>
 <small>临时密钥仅在当前页使用。若要启用批量评测，请在项目根目录的 .env 中填写 DEEPSEEK_API_KEY 并重启本地服务。</small></div></section>
 <button class=go data-view=work>返回通话分析</button></div>
+<!--LICENSE-->
 </main></div>
 <dialog id=editor><form id=editForm></form></dialog>
 <dialog id=info><h2>使用帮助</h2><h3>导入 iPhone 通话</h3><p>在备忘录的通话录音中拷贝听写文本，粘贴后检查说话人标签。可在每行开头标明「销售」或「客户」并加冒号。</p>

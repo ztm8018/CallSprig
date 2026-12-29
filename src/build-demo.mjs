@@ -1,6 +1,6 @@
 // Build a standalone file from public fixtures only, without reading .env or contacting a provider.
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { pages, read, script } from './pages.mjs'
+import { pages, read, script, guide, version } from './pages.mjs'
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c')
 const evaluation=pages.get('/evaluation')[1]
   .replace(/async function run\(queue\)[\s\S]*?function download\(asCSV\)/,'function download(asCSV)')
@@ -10,6 +10,7 @@ const evaluation=pages.get('/evaluation')[1]
   .replace('返回实时评测','返回题库')
 const examples={normal:JSON.parse(read('web/demo.json')),audit:JSON.parse(read('web/audit-demo.json'))}
 const app=script
+  .replace(JSON.stringify(guide),"''")
   .replace(/async function refreshStatus\(\)[\s\S]*?const statusReady=/,'async function refreshStatus(){ready(false)}\nconst statusReady=')
   .replace(/ const r=await fetch\(audit\?[\s\S]*?const \{text,out\}=await r\.json\(\)/,
     ()=>" const {text,out}=audit?examples.audit:examples.normal")
@@ -21,7 +22,7 @@ const extra=[
   "$('goEval').onclick=()=>{hideNav();$('scores').showModal();if(!$('frame').srcdoc)$('frame').srcdoc="+inline(evaluation)+"}",
   "$('closeScores').onclick=()=>$('scores').close()"
 ].join('\n')
-const html=read('web/index.html')
+const html=pages.get('/')[1]
   .replace('<link rel="stylesheet" href="/styles.css">',()=>'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; frame-src \'self\' about:; connect-src \'none\'; form-action \'none\'"><style>'+read('web/styles.css')+
     '[data-view=settings],#run,#demos,#paste,#manual,#settings{display:none!important}#scores{max-width:none;width:96vw;height:94vh;max-height:none;padding:0}#scores iframe{width:100%;height:calc(100% - 52px);border:0}#closeScores{display:block;margin:8px 16px 8px auto;color:#5141b1}</style>')
   .replace('从通话生成回访卡，保存前核对报价、待办和联系权限。','离线体验版 · 选择下方示例，核对金额或设置提醒。新通话分析请使用完整版本。')
@@ -31,5 +32,7 @@ const html=read('web/index.html')
   .replace(/ onclick="window\.open[^"]*"/,'')
   .replace('<script src="/app.js"></script>',()=>'<dialog id=scores><button id=closeScores>关闭评测 ×</button><iframe id=frame title="准确性评测"></iframe></dialog><script>'+app+'\n'+extra+'</script>')
 mkdirSync('dist',{recursive:true})
-writeFileSync('dist/Huifang-AI-v3.0.0.html',html)
-console.log('dist/Huifang-AI-v3.0.0.html')
+if(!html.includes(read('LICENSE').trim())||html.includes(JSON.stringify(guide)))throw Error('请核对体验版许可和提示词')
+const output='dist/Huifang-AI-v'+version+'.html'
+writeFileSync(output,html)
+console.log(output)
