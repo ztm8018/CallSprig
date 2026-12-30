@@ -1,13 +1,24 @@
 const result=(obj,status=200)=>Response.json(obj,{status,headers:{'Cache-Control':'no-store'}})
-export async function analyze(x,env,guide){
+export const validKey=key=>typeof key==='string'&&/^sk-[a-zA-Z0-9_-]{12,250}$/.test(key)
+export async function checkDeepSeek(key,transport=fetch){
+ if(!validKey(key))return result({error:'请粘贴完整的 DeepSeek API Key。'},400)
+ try{
+  const r=await transport('https://api.deepseek.com/models',{redirect:'error',headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(12000)})
+  if(!r.ok)return result({error:({401:'密钥无效，请重新复制。',403:'当前账户没有访问权限。',402:'账户余额不足。',429:'请求较多，请稍后重试。'})[r.status]||'DeepSeek 暂时无法验证密钥。'},r.status)
+  const list=(await r.json()).data
+  if(!Array.isArray(list)||!list.some(m=>m.id==='deepseek-flash'))return result({error:'模型列表中未找到 DeepSeek Flash，请检查账户权限。'},403)
+  return result({verified:true})
+ }catch{return result({error:'本机无法连接 DeepSeek，请检查网络后重试。'},502)}
+}
+export async function analyze(x,env,guide,transport=fetch){
  if(typeof x?.text!=='string'||!x.text.trim()||x.text.length>30000||typeof x.customer!=='string'||x.customer.length>60||!x.customer)return result({error:'请核对通话与客户标签'},400)
  const required=["intent", "profile", "needs", "metrics", "offer", "discount", "competitor", "budget", "conditions", "people", "risks", "action", "limits", "evidence", "paused"]
  if(x.provider==='deepseek'){
  if(x.apiKey===undefined)x.apiKey=env.DEEPSEEK_API_KEY
- if(typeof x.apiKey!=='string'||!/^sk-[a-zA-Z0-9_-]{12,250}$/.test(x.apiKey))return result({error:'请填写有效的 DeepSeek 密钥。'},400)
+ if(!validKey(x.apiKey))return result({error:'请填写有效的 DeepSeek 密钥。'},400)
  try{
  const body={model:'deepseek-flash',thinking:{type:'disabled'},response_format:{type:'json_object'},stream:false,max_tokens:5100,messages:[{role:'system',content:guide},{role:'user',content:JSON.stringify({customer:x.customer,text:x.text})}]}
- const r=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+x.apiKey,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(48000)})
+ const r=await transport('https://api.deepseek.com/chat/completions',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+x.apiKey,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(48000)})
  if(!r.ok)return result({error:({401:'DeepSeek 密钥无效，请重新填写。',402:'DeepSeek 余额不足。',429:'DeepSeek 请求过于频繁，请稍后再试。',403:'DeepSeek 拒绝了访问，请检查权限。'})[r.status]||'DeepSeek 暂未完成分析，请稍后重试。'},r.status)
  const out=JSON.parse((await r.json()).choices[0].message.content)
  if(!required.slice(0,-1).every(k=>typeof out[k]==='string'&&out[k].trim()&&!out[k].includes(x.apiKey))||typeof out.paused!=='boolean')throw Error()

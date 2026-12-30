@@ -1,6 +1,7 @@
-import {pages,read} from '../src/pages.mjs'
+import {evaluationHTML} from '../src/evaluation.mjs'
+import {read} from '../src/pages.mjs'
 import assert from 'node:assert/strict'
-const page=pages.get('/evaluation')[1]
+const page=evaluationHTML
 let s=page.split('<script>')[1].split('</script>')[0]
 const {bank,grade,runLocal,groups,reminderTime,pauseDecision,conflict}=new Function(s.slice(0,s.indexOf('const $=s=>'))+';return {bank,grade:gradeLegacy,runLocal,groups,reminderTime,pauseDecision,conflict}')()
 assert.equal(bank.length,100)

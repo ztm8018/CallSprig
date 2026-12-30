@@ -240,6 +240,8 @@ input,textarea,select{font-size:16px}
 
 #timeline .step28{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;min-width:0}
 
+#timeline .step28{grid-column:2}
+#timeline .step28 em{white-space:nowrap}
 #timeline .step28 b{font-weight:550}
 #timeline .step28 small{font-size:13px}
 
@@ -278,3 +280,99 @@ input,textarea,select{font-size:16px}
 #audit blockquote{margin:8px 0;padding:4px 12px;border-left:3px solid currentColor;background:transparent;color:inherit;white-space:pre-wrap}
 .prior{background:#f5f6fb}.prior p{white-space:pre-line}
 #toolbar{height:auto;gap:8px}
+.brand{white-space:nowrap;flex-wrap:wrap;column-gap:7px;row-gap:3px}
+.brand small{font-size:11px;padding:0 4px;letter-spacing:-.2px}
+@media(max-width:540px){#toolbar #run{width:100%;justify-content:center}#toolbar #len{margin-right:auto}}
+
+.key-guide{margin:18px 0 16px;padding:18px;background:#f5f5ff;color:#414665;border-radius:14px;line-height:1.75}
+.key-guide p{font-size:14px;margin:6px 0 0}.key-guide a{color:#5041bf;font-weight:600}
+#dsPanel #keyState{font-size:14px;line-height:1.7;color:#474b70}
+#dsPanel input{margin-top:6px}#dsPanel .line{margin-top:14px}
+/* 3.1 */
+:root{--accent:#574bdf;--fg:#202642;--line:#e6e8f1;--muted:#737d95;--nav:218px}
+body{background:#f6f7fc}
+header{height:62px;background:white;padding:0 32px}
+header #storage{font-size:13px;margin-left:auto}
+.brand{padding:0 6px;gap:8px}.brand small{color:#7b839a;font-size:10px}
+aside{padding:24px 14px 18px}aside nav button{margin:5px 0}aside button{font-weight:500}
+aside button[aria-current]{background:#eeecff;color:var(--accent)}
+i svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body[data-view=home] main,body[data-view=clients] main{max-width:1260px;padding:30px clamp(24px,3.1vw,52px) 40px}
+#previewBadge{background:#fff4df;color:#976114;font-size:12px;padding:3px 10px;border-radius:14px}
+#previewBar{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#656593;padding:9px 15px;margin:-6px 0 18px;background:#eeeffc;border-radius:10px;font-size:13px}
+#previewBar button{background:none;padding:2px 0;border:0;color:var(--accent);white-space:nowrap;font-size:13px}
+#draftLink{margin-bottom:14px}
+.dashTop,.sheetTitle,.miniRow,.runBar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dashTop{margin-bottom:23px}.dashTop .go{padding:11px 19px;white-space:nowrap}
+.dashTop h1{font-size:28px;line-height:1.4;letter-spacing:0}
+.dashTop p,#dayInfo{margin-top:6px;font-size:14px;color:var(--muted)}
+.sheet,.metric,.clientRow{background:white;border:1px solid var(--line);box-shadow:0 3px 10px #18285603;border-radius:16px}
+.sheet{padding:22px 24px;min-width:0}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.metric{padding:19px 20px;justify-content:flex-start;text-align:left;gap:15px}
+.metric:hover,.metric.sel{background:white;border-color:#b5b0f6;box-shadow:0 3px 12px #5549e609}
+.metric.sel{box-shadow:inset 0 0 0 .5px #b5b0f6}
+.metric small{font-weight:500;color:#727b92;font-size:13px}
+.metric strong{display:block;font:650 30px/1.1 "Segoe UI",system-ui;color:var(--fg);margin-top:4px}
+.metricIcon,.emptyPane i{align-items:center;justify-content:center;width:45px;height:45px;border-radius:14px;color:#5b50df;background:#efedff}
+.metricIcon svg{width:23px;height:23px}
+.late .metricIcon,.pill.red{background:#fff0ef;color:#d9534f}.waiting .metricIcon,.pill.gold{background:#fff4df;color:#aa6a14}.done .metricIcon,.pill.green{background:#e4f8f1;color:#168264}
+.dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(292px,32%);gap:20px;align-items:start}
+.rail{display:grid;gap:18px;min-width:0}
+.rail .sheet{padding:20px}
+.sheetTitle h2{font-size:17px;font-weight:650}
+#seeAll,.soft{font-weight:550;color:var(--accent);border:0;background:none;padding:4px 0;font-size:13px;gap:3px}
+#seeAll svg,.chevron svg{height:16px;width:16px}
+#scope,.runBar{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+#scope{margin:16px 0 6px;padding-bottom:15px;border-bottom:1px solid #eff0f6}
+.chip{font-size:13px;color:#737c91;padding:5px 14px;border:0;background:#f5f6fa;border-radius:8px}
+.chip.selected{background:#edebff;color:#5345d9;font-weight:600}
+.agendaRow,.clientRow{display:flex;text-align:left;align-items:center;width:100%;gap:14px;justify-content:flex-start;min-width:0}
+.agendaRow{padding:19px 0;border:0;border-bottom:1px solid #f0f1f6;border-radius:0}
+.agendaRow:hover{background:#fafaff}
+.agendaRow:last-child{border:0}
+.tm{font:600 15px "Segoe UI",system-ui;min-width:44px;font-variant-numeric:tabular-nums}
+.tm small{display:block;font-size:11px;margin-top:3px;color:var(--muted)}
+.avatar{display:grid;place-items:center;border-radius:50%;height:38px;width:38px;flex:none;font-weight:600;color:#594bcd;background:#eceaff}
+.a1{background:#e4f6ee;color:#19805d}.a2{background:#e5f0ff;color:#3975ba}.a3{background:#ffefdd;color:#a46930}.a4{background:#f8e8f4;color:#a45392}
+.whoLine{display:grid;gap:5px;flex:1;min-width:0}
+.whoLine>span:first-child,.whoLine>b,.subline span,.subline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.whoLine b{font-weight:650;font-size:15px}.whoLine small{font-size:12px;color:var(--muted);margin-left:9px;font-weight:400}
+.subline{display:flex;align-items:center;gap:5px;color:var(--muted);font-weight:400;font-size:13px}
+.subline i svg{height:14px;width:14px}.chevron{color:#a2a9bc}
+.pill{white-space:nowrap;font-size:12px;padding:3px 10px;border-radius:7px;font-weight:500}.pill.blue{color:#4d64cd;background:#edf2ff}
+.calNav{display:flex;align-items:center;gap:2px}.calNav button{padding:4px;border:none;color:#6a7390;font-size:12px}.calNav svg{width:16px;height:16px}
+#calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;row-gap:5px;margin-top:16px}
+#calendar small{color:#8d93aa;font-size:12px;line-height:24px;margin-bottom:7px}
+#calendar button{font:500 13px/1.2 "Segoe UI",system-ui;border:none;padding:0;width:32px;height:32px;justify-self:center;position:relative;border-radius:9px}
+#calendar .other{color:#b8bfd1}#calendar .now{color:var(--accent);font-weight:bold}
+#calendar .picked{background:var(--accent);color:#fff}
+#calendar .dot:after,#calHint:before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+#calendar .dot:after{position:absolute;bottom:2px;left:calc(50% - 2px)}
+#calendar .picked:after{background:#fff}
+#calHint{font-size:12px;color:var(--muted);margin-top:13px}
+#calHint:before{margin:0 6px 3px 3px;width:6px;height:6px}
+#prepCount,.prep small,.quiet{font-size:12px;color:var(--muted);font-weight:400}
+#prepList{margin-top:9px}.prep{display:flex;align-items:center;padding:9px 0;font-weight:400;gap:10px;font-size:13px}
+.prep input{width:16px;height:16px;margin:0;accent-color:var(--accent);flex:none}.prep span{flex:1;overflow-wrap:anywhere}.prep small{max-width:32%;overflow-wrap:anywhere}
+.emptyPane{display:flex;align-items:center;text-align:center;flex-direction:column;padding:60px 10px 65px;gap:10px}
+.emptyPane i{width:60px;height:60px;border-radius:20px;margin-bottom:4px}.emptyPane svg{width:28px;height:28px}
+.emptyPane p,.toolBox p,.miniRow small{font-size:13px;color:var(--muted)}
+.toolBox{margin-top:18px}.toolBox p,.toolBox .runBar{margin:12px 0}.runBar{gap:10px}
+.miniRow{margin:0 0 12px}.miniRow button{font-size:13px;padding:4px 0;border:0;color:var(--accent)}
+#linkRow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--line)}#linkRow label{min-width:0}
+#linkRow input,#linkRow select{font-size:14px;font-weight:400;margin-top:7px;height:43px}
+.clientRow{margin:9px 0;padding:16px 20px}.clientRow small{color:var(--muted);font-size:12px}
+.profile{margin-top:14px}.profile h2{font-size:16px;overflow-wrap:anywhere;display:block}.profile h3{margin:20px 0 12px}.profile .go{margin-left:auto}
+.event{padding:0 0 17px 20px;position:relative;border-left:1px solid #d5d7f4;margin-left:6px}
+.event:before{content:'';position:absolute;width:9px;height:9px;border-radius:50%;top:7px;left:-5px;background:#7266e8}
+.event p,.diffRow div{white-space:pre-line;overflow-wrap:anywhere;margin-top:6px}.moneyText{color:var(--muted);font-size:13px}
+.diff{margin:18px 0;border-radius:12px;background:#f5f6ff;padding:14px 16px}
+.diffRow{padding:10px 0;font-size:14px;border-top:1px solid #e6e7f7;margin-top:10px}
+.diffRow div:first-of-type{color:#737a92}.diffRow div:last-of-type{color:#4140a1}
+#vaultControls{margin:12px 0}
+@media(min-width:821px) and (max-width:1150px){:root{--nav:188px}.brand small{display:none}.metric{padding:16px 10px;gap:9px}.metricIcon{width:37px;height:37px}.sheet{padding:18px}.agendaRow{gap:8px}.agendaRow .avatar{display:none}.dashboard{gap:14px;grid-template-columns:minmax(0,1fr) 270px}.rail .sheet{padding:15px}.chevron{display:none}}
+@media(max-width:980px){.dashboard{grid-template-columns:1fr}.rail{grid-template-columns:1fr 1fr}.agendaRow .avatar{display:grid}.metric{padding:13px;gap:9px}#metrics{gap:9px}.metric strong{font-size:24px}.metricIcon{width:35px;height:35px}}
+@media(max-width:710px){body[data-view=home] main,body[data-view=clients] main{padding:22px 15px 50px}.rail{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr;margin-bottom:14px}.sheet,.rail .sheet{padding:16px}.dashTop h1{font-size:23px}.dashTop .go{padding:9px 12px;font-size:13px}.dashTop{gap:6px;margin-bottom:16px}#dayInfo,.dashTop p{font-size:12px}#previewBar{font-size:12px;padding:8px 10px;margin:0 0 12px}.agendaRow{gap:9px;padding:15px 0}.tm{font-size:13px;min-width:36px}.agendaRow .avatar{height:30px;width:30px;font-size:12px}.pill{font-size:11px;padding:3px 7px}.chevron{display:none}.whoLine b{font-size:14px}.whoLine small{margin-left:5px;font-size:11px}.subline{font-size:12px}.clientRow{padding:12px;gap:9px;flex-wrap:wrap}.clientRow small{width:100%;padding-left:47px}.clientRow .whoLine{max-width:calc(100% - 50px)}.profile .go{margin:0}#linkRow{grid-template-columns:1fr;gap:0}#previewBadge{font-size:10px;white-space:nowrap}header{gap:6px}#storage{font-size:12px}#storage i{display:none}#crumb{font-size:13px}#calendar button{width:31px}.dashTop p{max-width:200px}}
+@media(max-width:380px){.agendaRow .avatar{display:none}.metric{padding:12px 8px}.metricIcon{width:32px;height:32px}.metric small{font-size:12px}}
+#recordFilters select{width:auto;margin:0 0 0 auto;padding:5px 10px;font-size:13px}#entry:not(.filled) #localDraft{display:none}

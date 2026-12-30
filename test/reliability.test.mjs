@@ -1,8 +1,9 @@
+import {evaluationHTML} from '../src/evaluation.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {pages,read} from '../src/pages.mjs'
+import {read} from '../src/pages.mjs'
 
-const script=pages.get('/evaluation')[1].split('<script>')[1].split('</script>')[0]
+const script=evaluationHTML.split('<script>')[1].split('</script>')[0]
 const api=new Function(script.slice(0,script.indexOf('const $=s=>'))+
   ';return {bank,holdout,edge,grade,gradeLegacy,archive,yuanValues,auditCard,actionableTasks}')()
 const {bank,holdout,edge,grade,gradeLegacy,archive,yuanValues,auditCard,actionableTasks}=api

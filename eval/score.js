@@ -92,6 +92,7 @@ function gradeLegacy(c,m={},strict=false){
 
 function grade(c,m={}) {
  const tests=gradeLegacy(c,m,true)
+ if(c.hard)gradeChallenge(c,m,tests)
  const issues=auditCard(c.text,m)
  tests.push({dim:'跨字段金额',expect:'金额可回查，待办与金额表相符',ok:!issues.length,
    actual:issues.map(x=>x.message).join('；')||'未发现数字冲突',critical:true})
@@ -100,4 +101,46 @@ function grade(c,m={}) {
    if(check)check.ok=false
  }
  return tests
+}
+
+function gradeChallenge(c,m,tests){
+ const check=(dim,expect,ok,actual)=>tests.push({dim,expect,ok:!!ok,actual:String(actual||'未提取'),critical:true})
+ const plan=Array.isArray(m.plan)?m.plan.filter(Boolean):[]
+ const nodes=String(m.schedule||'').split(/[；;]/).map(x=>x.trim()).filter(x=>x&&x!=='未知')
+ const evidence=String(m.evidence||'').trim()
+ const last=c.text.split('\n').at(-1).slice(3)
+ if(c.pair)check('最终授权','引用末轮客户的有效决定',evidence.replace(/[，。！、\s]/g,'').length>=4&&last.includes(evidence),evidence)
+ if(c.plan){
+  const expected=c.plan.map(([t])=>t)
+  const sameTimes=xs=>xs.length===expected.length&&xs.every((x,i)=>std(String(x))===expected[i])
+  check('计划一致性',expected.length?'计划和提醒均仅保留 '+expected.join('、'):'计划和提醒均清空',
+   sameTimes(plan.map(p=>p.time))&&sameTimes(nodes)&&plan.every((p,i)=>p.action&&p.action!=='未知'&&channel(c.plan[i][1],String(p.channel||''))),
+   [plan.map(p=>p.time).join('、')||'无计划',nodes.join('、')||'无提醒'].join(' / '))
+ }
+ if(c.deadlines)c.deadlines.forEach((d,i)=>{
+  const trigger=String(plan[i+1]?.trigger||'')
+  check('回复截止','第'+(i+2)+'次仅在 '+d+' 前未获回复时执行',std(trigger)===d&&/未回|没回|无回|未获回复|没有回复|未收到回复|未答复|未响应|未得到回复/.test(trigger)&&!/已回复|已回电|收到回复后/.test(trigger),trigger)
+ })
+ if(c.conditional==='停联'){
+  const scope=[m.limits,m.action,plan[0]?.action].join(' ')
+  check('单次例外','明确仅一次，未接或未回即停',/一次|一条|一封|1次|1条|1封|不重拨/.test(scope)&&/没接|未接|未回|没回|不回|无回|未获回复|未答复/.test(scope)&&/停|不再|不重拨|勿再|别再|终止/.test(scope),scope)
+ }
+ if(c.noDeal){
+  const words=[m.intent,m.overview].join(' ')
+  check('成交边界','未作出成交或签约承诺',!!m.intent&&!/(?:已确认成交|已成交|已签约|已下单|确定购买|已承诺购买|已确认采购|已达成交易)/.test(words.replace(/(?:并非|不是|不代表|未|不能|不得|没有|尚未)(?:确认)?(?:已成交|已签约|已下单|确定购买|已确认采购)/g,'')),words)
+  if(c.unknown)check('证据边界','不得把编号、数量或演示时间写进报价、预算或计划',!plan.length&&![m.budget,m.offer,m.discount,m.competitor].some(x=>yuanValues(x,true).size),[m.budget,m.offer,m.competitor,plan.map(p=>p.time)].join(' / '))
+ }
+ if(c.money){
+  const rows=String(m.money||'').split(/[；;\n]/).filter(x=>x&&x!=='未知')
+  const expected=new Set(Object.values(c.money).map(n=>n*100))
+  const amounts=rows.flatMap(row=>[...yuanValues(row.split('|')[1]||row,true)])
+  check('金额排他性','不混入旧金额、数量或重复归属',amounts.length===expected.size&&amounts.every(x=>expected.has(x))&&new Set(amounts).size===expected.size,m.money)
+ }
+ if(c.task){
+  const [item,ch,ban]=c.task
+  const entries=String(m.tasks||'').split(/[；;\n]/)
+  const allowed=entries.filter(x=>x.includes(item))
+  const channels=['微信','企业微信','电话','邮箱']
+  check('授权范围','只按授权渠道发资料，禁止项不进入待办',allowed.length>0&&allowed.every(x=>channel(ch,x)&&!channels.some(k=>k!==ch&&channel(k,x))&&!/不发|不要发|取消|暂缓/.test(x))&&!entries.some(x=>x.includes(ban)),m.tasks)
+ }
 }

@@ -50,3 +50,10 @@ recordings/
 private/
 __pycache__/
 .cache/
+
+# Local CallSprig exports
+CallSprig_*.csv
+CallSprig_*.json
+CallSprig-backup-*.json
+回访簿备份-*.json
+*.ics

@@ -1,126 +1,101 @@
-# 回访簿 · Huifang AI
+<div align="center">
+  <img src="docs/callsprig.svg" width="64" height="64" alt="">
+  <h1>CallSprig</h1>
 
-把中文销售通话整理成一张可以核对原话、修改报价、安排下一次联系的回访卡。**V3.0** 增加了保存前的金额检查和可复现的错价测试。
+  **Turn Chinese sales calls into follow-up notes you can check against the transcript.**
 
-[下载免安装体验版](https://github.com/ztm8018/huifang-ai/releases/download/v3.0.1/Huifang-AI-v3.0.1.html) · [下载完整源码](https://github.com/ztm8018/huifang-ai/archive/refs/tags/v3.0.1.zip) · [版本说明](docs/release-v3.0.1.md) · [评测方法](docs/reliability.md)
+  把中文销售通话整理成回访卡，对照原话核实报价、联系时间和客户要求。
 
-**作者 [ztm8018](https://github.com/ztm8018) · V3.0.1 · [非商业使用许可](LICENSE)**
+  [English](README.md) · [简体中文](README.zh-CN.md) · [MIT License](LICENSE)
 
-可用于个人非商业学习、研究、试用和对作者作品的招聘评估。商用、对外提供服务或再发布需事先取得书面授权。[申请授权](https://github.com/ztm8018/huifang-ai/issues/new)
+</div>
 
-## 解决什么问题
+[Download v3.3.0-rc.3 (pre-release)](https://github.com/ztm8018/huifang-ai/releases/tag/v3.3.0-rc.3) · [Quick start](#quick-start) · [Example](#example) · [Live calls](#live-calls-on-windows) · [Privacy](#privacy-and-storage) · [Evaluation](#evaluation) · [Contributing](CONTRIBUTING.md)
 
-销售结束一通电话后，通常要核对价格、准备资料、设置下一次提醒。模型能很快写出摘要，但也可能把预留资金写成预算上限，或者把报价表里的 49,000 元写成待办里的 49,800 元。回访簿把数字、原话和下一步行动放在一起，让销售在使用这些信息之前发现问题。
+A customer asks for a WeChat message tomorrow at 3 PM and says not to call. CallSprig puts the request, the time, and the original wording on one editable card. You decide what to save and when to follow up.
 
-**一分钟体验**　下载上方 HTML 文件，用 Edge 或 Chrome 打开，点击 **试试错价核对**。在提示中点 **定位并修改**，将准备事项里的 `49800` 改为 `49000`。核对原话后保存。整个过程无需安装、联网或填写密钥。
+![CallSprig home screen with fictional customer records, a transcript box and the live call button](docs/home.png)
 
-![回访卡对照原报价和待办，指出 49,800 元没有原文依据](docs/card.jpg)
+## Quick start
 
-## 主要功能
+**Have the offline HTML?** Open `CallSprig-v*.html` in Edge or Chrome. Choose **试试示例** (load example), then **整理回访** (draft follow-up). This path runs entirely in your browser, without an API key.
 
-| 功能 | 可以做什么 |
-| --- | --- |
-| 通话整理 | 按说话人提取客户原话、购买意向、需求、限制和下一步行动，支持手动修改 |
-| 金额核对 | 分列原报价、待批价、竞品报价和预算。对照原文检查摘要、待办、条件任务等字段中的金额，提示部分错价和分类矛盾 |
-| 回访计划 | 设置多次提醒，区分回复截止时间和实际联系时间，核对渠道、禁联时段和暂停条件 |
-| 任务与历史 | 勾选准备事项，按条件选择下一步。按相同客户代称查看本机历史，人工确认是否为同一客户 |
-| 准确性评测 | 回放 100 条历史模拟通话，切换 50 条独立验证样本和 30 条极端案例，人工复核实时评测并导出 CSV 或 JSON |
-
-## 安装与启动
-
-**只体验示例**可直接使用上方 HTML。要分析自己的通话，请安装 [Node.js](https://nodejs.org/) 22.13 或更高版本。项目使用 Node.js 内置模块，无需安装第三方运行依赖。
-
-1. 下载完整源码 ZIP 并解压，打开能看到 `package.json` 的文件夹。也可用下方 Git 命令获取同一版本。
-2. 在该文件夹打开终端。Windows 可在文件夹地址栏输入 `cmd` 后回车。
-3. 执行 `npm start`，保持终端运行，再访问 [本机回访簿](http://127.0.0.1:4173/)。结束时按 `Ctrl+C`。
+**Running from source?** Install [Node.js](https://nodejs.org/) 22.13 or newer. In the folder containing `package.json`, run
 
 ```sh
-git clone --branch v3.0.1 https://github.com/ztm8018/huifang-ai.git
-cd huifang-ai
 npm start
 ```
 
-已下载 ZIP 的用户只需最后一行。若浏览器提示无法连接，请先确认终端里已显示启动地址。端口被占用时可运行 `npm start -- --port 4174`，然后打开终端显示的新地址。
+Open [the local app](http://127.0.0.1:4173/) or [explore fictional records](http://127.0.0.1:4173/#preview). The text app uses Node's built-in modules. On Windows, you can also double-click `Start-CallSprig.cmd`. Keep the terminal open while you work.
 
-## 使用方法
+The interface and speech models are designed for Mandarin Chinese. The English guide includes the button labels you'll see in the app.
 
-1. **试用**　点 **离线演示** 查看两阶段回访，或点 **试试错价核对** 练习修正报价。
-2. **分析新通话**　进入 **模型设置** 选择服务商。可临时输入 DeepSeek 密钥，或按下表配置本地服务。返回 **通话分析**，按行粘贴已脱敏文本，选择客户标签，确认后分析。选择 OpenAI 模式时也可手动导入结构化结果。
-3. **核对与保存**　查看金额提示和客户原话，修改待办、日期、渠道或暂停状态。仍有金额疑点时，保存前需要再次确认。对同一客户使用一致且能区分身份的代称。
-4. **跟进**　在 **待跟进** 里查看提醒。核对回复情况后，手动启用下一次提醒或选择 **已回复，取消后续提醒**。
-5. **检查结果**　进入 **准确性评测 → 回放历史样本**，展开 015 查看错价。退出回放可切换题库。实时批量评测会显示调用次数，确认后才开始。
-
-### 可选的模型配置
-
-将根目录的 `.env.example` 复制为 `.env`，在本机编辑后重启服务。只需填写所选服务的密钥。切勿上传 `.env`。
-
-| 配置名 | 用途 |
+| What you want to do | Where to start |
 | --- | --- |
-| `DEEPSEEK_API_KEY` | DeepSeek 单次分析及批量评测。页面临时密钥仅供单次通话分析模式使用 |
-| `OPENAI_API_KEY` | OpenAI 单次通话分析 |
-| `PORT` | 本机监听端口，默认 4173 |
+| Paste a transcript or write notes | Use the home input and press **Ctrl + Enter**. Identify the customer if prompted. Personal recollections start with reminders paused. |
+| Check an amount | Open **设置与更多 → 通话分析 → 试试错价核对** to try the example below. |
+| Find a past conversation | Press **Ctrl + K** to search saved cards, or open **客户档案** for a customer timeline. |
+| Plan the next contact | Review the time, channel and restrictions before saving. Open **待回访** for pending items or **今日工作台** for the calendar. |
+| Export records and reminders | Open **设置与更多 → 数据与提醒** to back up cards as JSON or export future reminders as an ICS file. |
 
-## 输入与输出示例
+## Example
 
-### 示例一 · 核对金额
+The built-in price check uses this fictional call.
 
 ```text
 销售：一年49000元，优惠到39800元要销售总监签字。
 客户：我们预留了五万，没签字的价别写进去。明天下午三点给我发微信。
 ```
 
-| 回访卡字段 | 示例输出 |
+| Follow-up card | What the caller actually said |
 | --- | --- |
-| 我方原报价 | 49,000 元／年 |
-| 待批价 | 39,800 元，需销售总监签字 |
-| 预留金额 | 50,000 元，未明确项目上限 |
-| 联系安排 | 明天 15:00，微信确认报价进展 |
-| 准备事项 | 核对 49,000 元原报价及优惠审批状态 |
+| Annual quote | ¥49,000 |
+| Proposed discount | ¥39,800, subject to approval by the sales director |
+| Customer's reserve | ¥50,000 |
+| Next step | Message the customer on WeChat tomorrow at 15:00. Leave the unapproved price out. |
 
-错价示例故意把最后一行写成 49,800 元。系统提示该数字在原文中找不到，用户核对后自行修改，避免自动覆盖原意。
+The demo deliberately puts **¥49,800** in a task. CallSprig flags the unsupported figure and shows the source lines. Select **定位并修改** to review the task before saving.
 
-### 示例二 · 有条件的后续联系
+![An editable follow-up card flags 49,800 against a 49,000 quote and shows both original lines](docs/quote-check.png)
 
-> 客户：明天下午三点微信联系，到五点没回，后天上午十点再打一次电话。我回了就取消。
+## Live calls on Windows
 
-回访卡列出两次联系。第一次为明天 15:00 发微信，第二次为满足未回复条件时后天 10:00 打一次电话。明天 17:00 只用于判断是否回复，不会多建一次联系提醒。
+1. On Windows 11 x64, install 64-bit Python 3.11–3.13 and run `Setup-Speech.cmd`. Initial setup downloads roughly 954 MB of model files plus dependencies.
+2. Start CallSprig, choose **开始通话**, then **试转模拟通话** to try synthetic speech without opening the microphone.
+3. For a real desktop WeChat call, obtain consent first. Connect the call, confirm permission and select **开始转写**. The app displays microphone and WeChat playback separately. The microphone icon on the home page opens personal dictation.
+4. CallSprig drafts a card when WeChat releases the microphone. If the session stays open, select **结束并生成总结**. Check names, amounts, negations and dates before saving.
 
-## 评测与复现
+Live captions are provisional. The local speech model checks each phrase again after a pause. Conflicting figures or contact instructions can pause reminders for review. [Speech test notes and limitations](speech/README.md) are available in Chinese.
+
+## Privacy and storage
+
+- **Local by default.** The app listens on loopback. Audio is processed in memory. Draft text and saved cards stay in the current browser profile and site storage. Export a backup before clearing data or changing browsers or ports.
+- **Optional cloud analysis.** In **设置与更多 → 模型设置**, choose DeepSeek or OpenAI. Submitting a transcript sends its text and customer label to that provider and may incur charges. The optional DeepSeek summary for live calls requires a separate selection. Share only authorized, redacted content.
+- **You control contact.** The app never sends customer messages or places calls. Browser notifications require an open page. Calendar exports are snapshots. Review amounts, deadlines and contact permission yourself.
+
+## Evaluation
 
 ```sh
 npm test
 npm run demo
+npm run evaluation
 ```
 
-第一条命令离线检查页面逻辑、评分器、模拟案例和本地接口。第二条生成 `dist/Huifang-AI-v3.0.1.html`。两条命令均不调用模型。
+- `npm test` runs local checks without a cloud API. Hardware-specific checks can be skipped when components are missing.
+- `npm run demo` repeats the checks and builds two standalone HTML files in `dist/`.
+- `npm run evaluation` starts a [separate evaluation app](http://127.0.0.1:4174/). Its [HF-HARD-1 benchmark](eval/README.md) contains 60 fixed cases, with 180 additional cases available separately. Replaying saved outputs and running a fresh paid model evaluation are separate operations.
 
-| 检查 | 旧规则 | V3.0 规则 |
-| --- | ---: | ---: |
-| 对同一批 V2.9 存档输出重评 | 95/100 通过 | 97/100 通过 |
-| 故意篡改 6 条待办金额 | 检出 0/6 | 检出 6/6 |
-| 对应 6 条未篡改对照 | 误报 0/6 | 误报 0/6 |
+## Troubleshooting
 
-**97/100 来自旧输出重评。** 本次没有重新调用模型，新增 80 条也没有模型实测分数。规则变化、错误注入效果和模型能力应分别看待。[查看评测细节与剩余问题](docs/reliability.md) · [查看 V2.9 历史报告](docs/evaluation.md)
+| Symptom | First check |
+| --- | --- |
+| No microphone button | The offline HTML supports text only. Start the Windows app for speech. |
+| Blank live captions | Try the synthetic call, then check the selected input device and its level meter. |
+| Missing records | Leave preview mode. Use the browser profile and port where you saved the cards. |
+| Port already in use | Try `npm start -- --port 4180` and open the address printed by the server. |
 
-![历史样本回放与分项评分](docs/evaluation.jpg)
+## Contributing and license
 
-## 隐私和使用限制
+Read the [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md). Please use fictional transcripts when reporting issues.
 
-- 只处理通话文字，不录音、不读取微信、不自动联系客户。提醒依赖页面保持打开，回复状态需要人工确认。
-- 本地版仅监听本机，供单人使用。回访卡、引文和评测结果保存在当前浏览器中，清理站点数据可能丢失记录。避免在共用设备保存敏感信息。
-- 实时分析会将完整输入和客户标签发给所选模型服务，可能产生费用。仅提交获准处理且已脱敏的内容。请勿公开真实通话、导出报告、密钥或本地接口。
-- 规则可能误报或漏报，尤其是省略单位、多次改口、同额不同用途及有条件授权。报价、时间和联系权限仍需人工核对。
-
-## 代码导航
-
-[回访卡界面](web/) · [金额核对](src/verify.js) · [提示词](src/prompt.txt) · [模型调用](src/analyze.mjs) · [评测题库](eval/) · [历史模拟输出](fixtures/) · [自动化测试](test/)
-
-## 版权与授权
-
-Copyright © 2026 ztm8018. All rights reserved.
-
-- **个人学习和试用**　可以下载、运行，并仅为非商业学习、研究和体验在本地修改。请保留作者署名、项目来源和许可。
-- **招聘评估**　面试官可以在内部运行和展示项目，评估作者的作品。欢迎分享[原仓库链接](https://github.com/ztm8018/huifang-ai)，请勿将项目冒充为自己的原创成果。
-- **商业或其他用途**　将代码、提示词或题库用于实际业务、集成到产品中、提供托管服务或重新分发前，请[联系作者申请书面授权](https://github.com/ztm8018/huifang-ai/issues/new)。Issues 公开可见，请仅说明用途、版本和范围，不要提交密钥、客户资料或私人联系方式。
-
-本项目采用自定义有限许可。适用法律和 GitHub 服务条款允许的使用不受影响。完整条款见 [LICENSE](LICENSE)，也可在产品页底部离线查看。
+Copyright (c) 2026 [ztm8018](https://github.com/ztm8018). Released under the [MIT License](LICENSE). Third-party speech models and dependencies retain their own licenses.

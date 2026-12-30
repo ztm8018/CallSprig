@@ -1,15 +1,18 @@
 {
-  "name": "huifang-ai",
-  "version": "3.0.1",
+  "name": "callsprig",
+  "version": "3.3.0-rc.3",
   "author": "ztm8018",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "repository": "github:ztm8018/huifang-ai",
-  "description": "销售通话转回访卡，附中文模拟通话评测集与离线复现工具",
+  "description": "Local-first follow-up notes for Chinese sales calls. Check quotes, track next steps, and transcribe WeChat calls on Windows.",
   "type": "module",
   "private": true,
   "engines": { "node": ">=22.13.0" },
   "scripts": {
     "start": "node src/server.mjs",
+    "speech:test": "node speech/benchmark.mjs",
+    "evaluation": "node src/server.mjs --evaluation",
+    "predemo": "npm test",
     "demo": "node src/build-demo.mjs",
     "dev": "node src/server.mjs",
     "test": "node test/evaluation.mjs && node --test test/*.test.mjs"

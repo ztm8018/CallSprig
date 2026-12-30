@@ -2,6 +2,12 @@
 function parseYuan(token) {
   const s = token.replace(/[,，\s]/g, '').replaceAll('两', '二')
   const digits = '零一二三四五六七八九'
+  const decimal=s.match(/^([零一二三四五六七八九十百千\d]+)点([零一二三四五六七八九\d]+)(万|千)?$/)
+  if(decimal){
+    const whole=parseYuan(decimal[1])/100
+    const fraction=decimal[2].replace(/[^0-9]/g,ch=>digits.indexOf(ch))
+    return Math.round((whole+Number('0.'+fraction))*(decimal[3]==='万'?10000:decimal[3]==='千'?1000:1)*100)
+  }
   if (/^\d+(\.\d+)?[万千]?$/.test(s)) {
     return Math.round(parseFloat(s) * (s.endsWith('万') ? 10000 : s.endsWith('千') ? 1000 : 1) * 100)
   }
@@ -23,11 +29,12 @@ function parseYuan(token) {
 function yuanValues(value, source=false) {
   const text=String(value??'').normalize('NFKC').replace(/(\d)\s+(?=[万千])/g,'$1')
   const found=new Set()
-  const pattern=/(?:([¥￥])\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?:万\d?|千)?|[零一二两三四五六七八九十百千万]+)\s*(元|块钱?|人民币)?/gu
+  const pattern=/(?:([¥￥])\s*)?([零一二两三四五六七八九十百千\d]{1,16}点[零一二两三四五六七八九\d]{1,8}(?:万|千|(?=元|块))|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?:万\d?|千)?|[零一二两三四五六七八九十百千万]+)\s*(元|块钱?|人民币)?/gu
   for (const m of text.matchAll(pattern)) {
     const raw=m[2], tail=text.slice(m.index+m[0].length), before=text.slice(Math.max(0,m.index-10),m.index)
     if (/^[万千百]+$/.test(raw)||(!m[3]&&tail.startsWith('别')&&raw==='千万')) continue
     const explicit=m[1]||m[3]
+    if(!explicit && (/(?:编号|单号|流水号|订单号|工号|型号|邮编|电话|手机号|尾号|代码|编码|ID)\s*(?:为|是|[:#-])?\s*$/i.test(before)||/\d:$/.test(before)))continue
     if (!explicit && /^(?:[%:年月日号点时分秒天周季个家台张套人件次份折笔条页批款公斤米小时]|万条)/.test(tail)) continue
     const monetary=/报价|原价|申请|价钱|预算|费用|折后|上限|单价|底价|最多|预留|降至|优惠|封顶|价格|待批|总价|金额/.test(before)
     if (!explicit && !/[万千百]/.test(raw) && !(source && /^\d/.test(raw)) &&

@@ -1,0 +1,15 @@
+<div id="voicePanel">
+ <div class="dashTop"><div><h1>实时通话</h1><p>边说边显示字幕，停顿后逐句复听，结束自动整理。</p></div><span id="engineState">检查本机语音组件…</span></div>
+ <section class="voiceBox">
+ <div class="vTabs" id="vTabs"><button data-input="wechat" aria-pressed="true">微信通话</button><button data-input="mic" aria-pressed="false">语音速记</button></div>
+ <div class="vState"><div><b id="vTitle">准备接听微信通话</b><p id="vGuide"></p></div><time id="vTimer">00:00</time></div>
+ <div id="micRow" hidden><label for="micPick">麦克风</label><select id="micPick" aria-label="选择麦克风"></select><button type="button" id="micReload">刷新设备</button></div>
+ <div id="vMeters"><div><span id="selfLabel">我方 · 麦克风</span><div id="meterSelf"></div></div><div id="customerTrack"><span>客户 · 微信声音</span><div id="meterCustomer"></div></div></div>
+ <div id="vConsent"><label class="tick"><input id="vAllowed" type="checkbox"><span id="vAllowedText">我已告知对方，并获得本次通话转写授权</span></label>
+ <label class="tick" id="vOnline"><input id="vCloud" type="checkbox"><span>结束后交给 DeepSeek 总结，发送本次转写文字并按用量计费</span></label></div>
+ <div class="runBar"><button class="go" id="vStart" disabled>开始转写</button><button id="vDemo" disabled>试转模拟通话</button><button id="vStop" hidden>结束并生成总结</button></div>
+ <p id="vNotice" role="status">默认在本机识别和整理，不保存音频。文字草稿遵循「数据与提醒」设置。</p>
+ </section>
+ <section class="voiceBox wordsBox"><div class="sheetTitle"><h2>实时文字</h2><span class="vLegend">灰色为临时字幕，复听后定稿</span><small id="vCount">0 段</small></div><div id="vLines" role="log" aria-live="polite"></div><div id="vEmpty">开始后，双方说话的内容会分行显示在这里。</div></section>
+ <p class="vFoot">建议佩戴耳机，减少回声。微信通知音和其他微信音频也可能被识别。请核对金额、说话人和时间后再保存。</p>
+</div>

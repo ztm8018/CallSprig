@@ -1,28 +1,63 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>回访簿 V{{VERSION}} · 通话分析</title>
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>CallSprig V{{VERSION}} · 新回访</title>
 <link rel="stylesheet" href="/styles.css"><body>
 <button id=shade aria-label="关闭菜单" hidden></button>
 <aside id=side>
-<div class=brand><span class=logo><svg viewBox="0 0 32 32"><path stroke="white" stroke-width="3.4" fill="none" stroke-linecap="round" d="M5 14v5M10.5 9v14M16 5v22M21.5 11v10M27 14v4"/></svg></span>回访簿 <small>{{VERSION}}</small></div>
-<div class=group>工作台</div>
+<div class=brandRow><button class=brand id=brandHome data-view=compose><span class=logo data-i="wave"></span>CallSprig</button><button id=foldSide aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
 <nav>
-<button data-view=work aria-current=page><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg></i>通话分析</button>
-<button data-view=pending><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4m-8 8 2 2 5-4"/></svg></i>待跟进<span id=late></span></button>
-<button data-view=archive><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></svg></i>已归档</button>
+<button data-view=compose data-i="write">新回访</button>
+<button id=globalSearch data-i="search">搜索记录<kbd>Ctrl K</kbd></button>
+<button data-view=pending data-i="calendar">待回访<span id=late></span></button>
+<button data-view=clients data-i="people">客户档案</button>
 </nav>
-<div class=group id=recTitle>最近回访</div><div id=recent></div>
-<div class=lower><button id=goEval onclick="window.open('/evaluation','_blank','noopener')"><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 16v-4m6 4V8m6 8V4"/></svg></i>准确性评测</button><button data-view=settings><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 17h14M8 4v6m8 4v6"/></svg></i>模型设置</button><button id=helpBtn><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.1"/></svg></i>使用帮助</button></div>
+<div class=group id=recTitle>最近记录</div><div id=recent></div>
+<div class=lower><div id=sideOptions hidden><button data-view=home><i data-icon="home"></i>今日工作台</button>
+<button data-view=work><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg></i>通话分析</button>
+<button data-view=archive><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></svg></i>已归档</button>
+<button data-view=tools><i data-icon="box"></i>数据与提醒</button><button data-view=settings><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 17h14M8 4v6m8 4v6"/></svg></i>模型设置</button><button id=helpBtn><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.1"/></svg></i>使用帮助</button><!--VOICE_MENU--></div>
+<button id=moreOptions data-i="settings" aria-expanded="false" aria-controls="sideOptions">设置与更多</button></div>
 </aside>
 <div class=page>
-<header><button id=menu aria-label="切换侧边栏"><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1M9 4v16"/></svg></i></button><span id=crumb>通话分析</span><button id=storage><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5zM8.5 12l2.5 2.5L16 9"/></svg></i>本机存储</button></header>
+<header><button id=menu aria-label="切换侧边栏"><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1M9 4v16"/></svg></i></button><span id=crumb>通话分析</span><button id=previewBadge hidden>退出演示</button><button id=storage title="数据与提醒">本机存储</button></header>
 <main>
+<div id=compose class=view hidden>
+ <svg id="orb" class="orb" viewBox="0 0 100 100" aria-hidden="true"></svg>
+ <h1>这次和客户聊了什么？</h1>
+ <div class="composer">
+  <textarea id="quickInput" rows="2" maxlength="30000" placeholder="粘贴通话内容，或直接说出回访要点…" aria-label="通话内容"></textarea>
+  <div class="composerBar">
+   <button class="textButton sample" data-i="file" id="quickSample">试试示例</button>
+   <div class="quickActions">
+    <button class="icon" data-i="mic" id="quickMic" title="语音速记" aria-label="语音速记"></button>
+    <button class="quickPrimary" id="mainAction" data-i="wave" >开始通话</button>
+   </div>
+  </div>
+ </div>
+ <small id=quickDraftState role=status hidden></small>
+  <button class="nextup" id="nextUp" hidden></button>
+<button class=nextup id=resumeCard hidden>继续编辑未保存的回访卡 →</button>
+</div>
+<div id=home class=view hidden>
+<div class="dashTop"><div><h1>今日工作台</h1><div id=dayInfo></div></div><button class=go data-view=work><i data-icon="plus"></i>新建回访</button></div>
+<div id=previewBar hidden>正在体验虚构客户，修改仅在本页有效。<button id=exitPreview>返回我的工作台</button></div>
+<div id=draftLink hidden></div><div id=metrics></div>
+<div class=dashboard><section class=sheet><div class=sheetTitle><h2 id=agendaTitle>回访日程</h2><button id=seeAll data-view=pending>全部待跟进 <i data-icon="right"></i></button></div><div id=scope></div><div id=agenda></div></section>
+<div class=rail><section class=sheet><div class=sheetTitle><h2 id=monthLabel></h2><div class=calNav><button id=prevMonth aria-label="上个月"><i data-icon="left"></i></button><button id=monthNow>今天</button><button id=nextMonth aria-label="下个月"><i data-icon="right"></i></button></div></div><div id=calendar></div><div id=calHint></div></section>
+<section class="sheet focusCard"><div class=sheetTitle><h2>待准备事项</h2><span id=prepCount></span></div><div id=prepList></div></section></div></div></div>
+<div id=clients class=view hidden><div class=dashTop><div><h1>客户档案</h1><p>按独立档案查看历次沟通和变化</p></div><button data-view=work class=go><i data-icon="plus"></i>新建回访</button></div><input type=search id=clientQuery placeholder="搜索客户代称、公司或备注" aria-label="搜索客户档案"><div id=clientList></div></div>
+<div id=tools class=view hidden><h1>数据与提醒</h1>
+<section class="sheet toolBox"><h2>回访记录备份</h2><p id=backupCount></p><p>备份包含客户原话和档案，文件未加密，请妥善保管。密钥和未保存的草稿不在其中。</p><div class=runBar><button class=go id=exportCards>导出备份</button><button id=chooseFile>恢复备份</button><input id=restoreFile type=file accept=".json,application/json" hidden></div><p role=status id=restoreMsg></p></section>
+<section class="sheet toolBox"><h2>到期提醒</h2><p>开启后，网页运行时可弹出不含客户姓名的通知。关闭页面后，可通过系统日历接收已导入的提醒。</p><div class=runBar><button id=notify>开启桌面通知</button><button id=ical>导出当前提醒到日历</button></div><p id=notifyState role=status></p><small>日历只包含当前生效的时间，内容使用通用标题。导入后不会自动同步改期、回复或取消，请及时更新日历。</small></section>
+<section class="sheet toolBox"><h2>本机草稿</h2><label class=tick><input id=autoDraft type=checkbox>自动保存通话和未确认的回访卡，刷新后可继续编辑</label><p>草稿只保留在当前浏览器，保存回访卡或清空输入时删除。共用设备建议关闭。</p><button id=dropDraft>删除本机草稿</button></section></div>
+
 <div id=work class=view>
-<div class=hero><div><h1>通话分析</h1><p>从通话生成回访卡，保存前核对报价、待办和联系权限。</p></div><svg id=wave viewBox="0 0 360 100" aria-hidden=true><defs><linearGradient id=ink><stop stop-color="#779afa" stop-opacity="0"/><stop offset=".28" stop-color="#649af3"/><stop offset=".58" stop-color="#6141e5"/><stop offset=".85" stop-color="#a175f7"/><stop offset="1" stop-color="#bf91ff" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#ink)" stroke-width=".9" opacity=".62"><path d="M0 51C72 60.0 80 10.0 130 52.0 S190 120.0 230 47.0 S287 10.0 360 48"/><path d="M0 51C72 59.483870967741936 80 12.193548387096774 130 51.29032258064516 S190 115.80645161290323 230 47.32258064516129 S287 12.387096774193548 360 48"/><path d="M0 51C72 58.96774193548387 80 14.387096774193548 130 50.58064516129032 S190 111.61290322580645 230 47.645161290322584 S287 14.774193548387096 360 48"/><path d="M0 51C72 58.45161290322581 80 16.58064516129032 130 49.87096774193549 S190 107.41935483870968 230 47.96774193548387 S287 17.161290322580644 360 48"/><path d="M0 51C72 57.935483870967744 80 18.774193548387096 130 49.16129032258065 S190 103.2258064516129 230 48.29032258064516 S287 19.548387096774192 360 48"/><path d="M0 51C72 57.41935483870968 80 20.967741935483872 130 48.45161290322581 S190 99.03225806451613 230 48.61290322580645 S287 21.935483870967744 360 48"/><path d="M0 51C72 56.903225806451616 80 23.161290322580644 130 47.74193548387097 S190 94.83870967741936 230 48.935483870967744 S287 24.32258064516129 360 48"/><path d="M0 51C72 56.38709677419355 80 25.354838709677416 130 47.03225806451613 S190 90.64516129032258 230 49.25806451612903 S287 26.70967741935484 360 48"/><path d="M0 51C72 55.87096774193549 80 27.548387096774192 130 46.32258064516129 S190 86.45161290322581 230 49.58064516129032 S287 29.096774193548388 360 48"/><path d="M0 51C72 55.354838709677416 80 29.741935483870968 130 45.61290322580645 S190 82.25806451612902 230 49.903225806451616 S287 31.483870967741936 360 48"/><path d="M0 51C72 54.83870967741935 80 31.93548387096774 130 44.903225806451616 S190 78.06451612903226 230 50.225806451612904 S287 33.87096774193549 360 48"/><path d="M0 51C72 54.32258064516129 80 34.12903225806451 130 44.193548387096776 S190 73.87096774193549 230 50.54838709677419 S287 36.25806451612903 360 48"/><path d="M0 51C72 53.806451612903224 80 36.32258064516129 130 43.483870967741936 S190 69.67741935483872 230 50.87096774193549 S287 38.64516129032258 360 48"/><path d="M0 51C72 53.29032258064516 80 38.516129032258064 130 42.774193548387096 S190 65.48387096774194 230 51.193548387096776 S287 41.03225806451613 360 48"/><path d="M0 51C72 52.774193548387096 80 40.70967741935483 130 42.064516129032256 S190 61.29032258064516 230 51.516129032258064 S287 43.41935483870968 360 48"/><path d="M0 51C72 52.25806451612903 80 42.903225806451616 130 41.35483870967742 S190 57.096774193548384 230 51.83870967741935 S287 45.806451612903224 360 48"/></g><g fill="none" stroke="url(#ink)" stroke-width=".9" opacity=".62"><path d="M0 51C72 51.74193548387097 80 45.096774193548384 130 40.64516129032258 S190 52.903225806451616 230 52.16129032258065 S287 48.193548387096776 360 48"/><path d="M0 51C72 51.225806451612904 80 47.29032258064516 130 39.935483870967744 S190 48.70967741935485 230 52.483870967741936 S287 50.58064516129032 360 48"/><path d="M0 51C72 50.70967741935484 80 49.483870967741936 130 39.225806451612904 S190 44.516129032258064 230 52.806451612903224 S287 52.96774193548387 360 48"/><path d="M0 51C72 50.193548387096776 80 51.67741935483871 130 38.516129032258064 S190 40.322580645161295 230 53.12903225806451 S287 55.35483870967742 360 48"/><path d="M0 51C72 49.67741935483871 80 53.87096774193548 130 37.806451612903224 S190 36.12903225806451 230 53.45161290322581 S287 57.74193548387097 360 48"/><path d="M0 51C72 49.16129032258065 80 56.064516129032256 130 37.096774193548384 S190 31.935483870967744 230 53.774193548387096 S287 60.12903225806451 360 48"/><path d="M0 51C72 48.64516129032258 80 58.25806451612903 130 36.38709677419355 S190 27.74193548387096 230 54.096774193548384 S287 62.516129032258064 360 48"/><path d="M0 51C72 48.12903225806451 80 60.45161290322581 130 35.677419354838705 S190 23.548387096774192 230 54.41935483870968 S287 64.90322580645162 360 48"/><path d="M0 51C72 47.61290322580645 80 62.64516129032258 130 34.96774193548387 S190 19.354838709677423 230 54.74193548387097 S287 67.29032258064515 360 48"/><path d="M0 51C72 47.096774193548384 80 64.83870967741936 130 34.25806451612903 S190 15.161290322580655 230 55.064516129032256 S287 69.6774193548387 360 48"/><path d="M0 51C72 46.58064516129032 80 67.03225806451613 130 33.54838709677419 S190 10.967741935483872 230 55.38709677419355 S287 72.06451612903226 360 48"/><path d="M0 51C72 46.064516129032256 80 69.2258064516129 130 32.83870967741936 S190 6.774193548387103 230 55.70967741935484 S287 74.45161290322581 360 48"/><path d="M0 51C72 45.54838709677419 80 71.41935483870967 130 32.12903225806451 S190 2.5806451612903203 230 56.03225806451613 S287 76.83870967741936 360 48"/><path d="M0 51C72 45.03225806451613 80 73.61290322580645 130 31.41935483870968 S190 -1.6129032258064484 230 56.354838709677416 S287 79.2258064516129 360 48"/><path d="M0 51C72 44.516129032258064 80 75.80645161290323 130 30.70967741935484 S190 -5.806451612903231 230 56.67741935483871 S287 81.61290322580645 360 48"/><path d="M0 51C72 44.0 80 78.0 130 30.0 S190 -10.0 230 57.0 S287 84.0 360 48"/></g></svg></div>
-<section id=entry>
+<!--SPEECH-->
+<div class=hero><div><h1>通话分析</h1><p>从通话生成回访卡，保存前核对报价、待办和联系权限。</p></div></div>
+<section id=entry><div id=linkRow><label>关联档案<select id=account></select></label><label>公司或备注<input id=company maxlength=60 placeholder="选填，用于区分同名客户"></label></div>
 <div class=line><h2><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM9 11h6m-6 5h5M14 3v5h5"/></svg></i>通话文本</h2><button id=paste><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4"/></svg></i>粘贴</button></div>
 <textarea id=raw aria-label="通话文本" maxlength=30000 placeholder="在这里粘贴通话记录…&#10;&#10;销售：下周什么时候方便联系您？&#10;客户：周二下午三点，先发我微信。"></textarea>
-<div id=meta><label>客户标签<select id=role></select></label><small id=help></small></div>
+<div class=miniRow><button id=mask type=button>检查隐私信息</button><small id=draftState role=status></small></div><div id=meta><label>客户标签<select id=role></select></label><small id=help></small></div>
 <p id=msg role=alert></p>
-<div class=line id=toolbar><span id=len>0 / 30,000</span><button id=auditDemo>试试错价核对</button><button id=demo>离线演示</button><button id=clear>清空</button><button class=go id=run><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M19 2v6m-3-3h6"/></svg></i><span id=buttonLabel>分析通话</span></button></div>
+<div class=line id=toolbar><span id=len>0 / 30,000</span><button id=auditDemo>试试错价核对</button><button id=demo>离线演示</button><button id=clear>清空</button><button id=localDraft>本机整理</button><button class=go id=run><i aria-hidden=true><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M19 2v6m-3-3h6"/></svg></i><span id=buttonLabel>分析通话</span></button></div>
 <details id=manual><summary>手动导入模型结果</summary>
 <p>确认整段通话已脱敏且获准分享。复制后发给 ChatGPT，再将返回的 JSON 粘贴到下方。</p>
 <textarea id=copybox readonly rows=3 aria-label="复核提示词"></textarea><div class=line><button type=button id=copy>复制复核内容</button><a href="https://chatgpt.com/" target=_blank rel=noopener>打开 ChatGPT ↗</a></div>
@@ -39,20 +74,21 @@
 <div class=line><h2 id=cardTitle>回访卡</h2><span class=badge id=state></span></div>
 <div id=hero28><span id=intent28></span><span id=next28></span></div><p id=brief></p>
 <div id=prices></div>
-<div id=prior></div>
+<div id=compare></div><div id=prior></div>
 <section id=audit hidden aria-live=polite></section>
 <details id=checksPanel hidden><summary id=warningTitle>请核对</summary><div id=warnings></div></details>
 <div id=dates>
 <div class=line><h2>回访计划</h2><button type=button id=changeDates>修改时间</button></div>
 <div id=timeline></div>
+<p id=rescheduled class=wait role=status hidden></p>
 <details id=timeEditor><summary>编辑提醒时间</summary>
 <label>通话日期<input type=date id=callDay required></label><small>修改通话日期会重新推算时间。请核对设备时区。</small>
 <label>首次提醒<input type=datetime-local required id=when step=1></label>
 <div id=extras></div>
 </details>
-<small>仅在页面打开时提醒，后续阶段需手动启用。</small>
+<small>后续阶段需手动启用。可在「数据与提醒」中导出日历。</small>
 </div>
-<label class=tick><input type=checkbox id=paused><span>暂停主动提醒，仅保存记录</span></label>
+<label class=tick><input type=checkbox id=paused><span>暂停主动提醒，单独标记为已暂停</span></label>
 <details id=plan><summary>准备事项 <span id=count></span></summary><div id=checks></div></details>
 <details id=analysis><summary>查看详细分析</summary><div id=rows></div></details>
 <details id=original><summary>查看客户原话</summary><blockquote id=quotes></blockquote></details>
@@ -71,19 +107,32 @@
 
 </div>
 <section id=tasks class=view hidden><div class=line><h1 id=taskTitle>待跟进</h1><span class=badge id=status aria-live=polite></span></div>
-<input type=search id=search placeholder="搜索客户、意向或跟进内容" aria-label="搜索回访记录"><div id=queue></div></section>
+<input type=search id=search placeholder="搜索客户、意向或跟进内容" aria-label="搜索回访记录"><div id=recordFilters class=runBar></div><div id=queue></div></section>
 <div id=settings class=view hidden><h1>模型设置</h1><section style="margin-top:18px;padding:16px">
 <div class=line><label>分析模型<select id=provider style="margin-bottom:0"><option value=deepseek>DeepSeek Flash</option><option value=openai>OpenAI · GPT-5.4 mini</option></select></label><small>点击分析并确认后才发送通话。</small></div>
-<div id=dsPanel><label>DeepSeek API Key<input id=secret type=password maxlength=256 autocomplete=off spellcheck=false autocapitalize=none placeholder="粘贴 DeepSeek API Key"></label>
-<div class=line style="justify-content:flex-start"><button id=remember>仅本次使用</button><button id=forget hidden>清除临时密钥</button></div>
-<p id=keyState role=status>正在检查本地配置…</p>
-<small>临时密钥仅在当前页使用。若要启用批量评测，请在项目根目录的 .env 中填写 DEEPSEEK_API_KEY 并重启本地服务。</small></div></section>
+<div id=dsPanel>
+<div class=key-guide><b>连接 DeepSeek Flash</b><p>先在 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">DeepSeek 开放平台 ↗</a> 创建 API Key，再粘贴到下方。只在这台电脑上操作，不要把密钥发给他人。</p></div>
+<label>DeepSeek API Key<input id=secret type=password maxlength=256 autocomplete=off spellcheck=false autocapitalize=none placeholder="粘贴 DeepSeek API Key"></label>
+<div class=line style="justify-content:flex-start"><button id=remember class=go>验证并在本页使用</button><button id=forget hidden>清除临时密钥</button></div>
+<div class=runBar id=vaultControls hidden><button id=keepKey>验证并加密保存到 Windows</button><button id=removeKey hidden>删除已保存密钥</button></div><p id=keyState role=status>正在检查本地配置…</p>
+<small>验证只查询可用模型，不发送通话。临时密钥刷新后清除。加密保存仅对当前 Windows 用户生效，供本机 CallSprig 和评测中心调用。分析通话会按 DeepSeek 账户用量计费。</small></div></section>
 <button class=go data-view=work>返回通话分析</button></div>
 <!--LICENSE-->
 </main></div>
-<dialog id=editor><form id=editForm></form></dialog>
+<dialog id=noteSource aria-labelledby="noteTitle">
+<h2 id=noteTitle>这段话是谁说的？</h2>
+<p>没有找到说话人标签。请选择内容来源，避免把复述当成客户原话。</p>
+<button id=myNotes>我的复述 <small>先保存为笔记，暂停主动提醒</small></button>
+<button id=clientWords>全部是客户原话</button>
+<button id=editSpeakers>多人对话，去补充说话人</button>
+<form method=dialog><button>取消</button></form>
+</dialog>
+<dialog id=findRecords aria-label="搜索记录">
+<div class=findTitle><span data-i="search"></span><input type=search id=findText placeholder="搜索客户、公司、原话或待办" aria-label="搜索记录" autofocus><button id=closeFind aria-label="关闭搜索" data-i="close"></button></div>
+<div id=findList></div></dialog>
+<dialog id=privacyDialog><h2>脱敏预览</h2><p id=maskInfo></p><textarea id=masked rows=9 aria-label="脱敏后的通话"></textarea><div class=runBar><button id=maskCancel>取消</button><button id=maskApply class=go>替换为脱敏文本</button></div></dialog><dialog id=editor><form id=editForm></form></dialog>
 <dialog id=info><h2>使用帮助</h2><h3>导入 iPhone 通话</h3><p>在备忘录的通话录音中拷贝听写文本，粘贴后检查说话人标签。可在每行开头标明「销售」或「客户」并加冒号。</p>
-<h3>分析与存储</h3><p id=privacy>确认后向所选模型发送通话生成回访卡，可能产生费用。请只使用获准分享、已经脱敏的内容。回访卡仅存入当前浏览器，清理网站数据会删除记录。</p>
-<h3>安排回访</h3><p>核对通话日期与禁联要求后保存。保持页面打开查看到期提醒。每次联系后手动启用下一阶段，客户回复后点「已回复」取消后续提醒。不会自动发送消息或拨号。</p>
+<h3>分析与存储</h3><p id=privacy>确认后向所选模型发送通话生成回访卡，可能产生费用。请只使用获准分享、已经脱敏的内容。本机整理不会调用模型。草稿默认自动保存，可在「数据与提醒」关闭。回访卡仅存入当前浏览器，清理网站数据会删除记录。</p>
+<h3>安排回访</h3><p>核对通话日期与禁联要求后保存。在「数据与提醒」中启用桌面通知，或导出当前日历提醒。每次联系后手动启用下一阶段，客户回复后点「已回复」取消后续提醒。不会自动发送消息或拨号。</p>
 <form method=dialog><button class=go>知道了</button></form></dialog>
 <script src="/app.js"></script></html>
